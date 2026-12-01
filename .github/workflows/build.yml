@@ -1,0 +1,44 @@
+name: Build APK from zip
+on:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Unpack the zip
+        run: |
+          ZIP=$(ls -t *.zip | head -1)
+          echo "Using $ZIP"
+          mkdir _src
+          unzip -oq "$ZIP" -d _src
+          DIR=$(dirname "$(find _src -name settings.gradle.kts | head -1)")
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
+      - name: Build
+        run: gradle -p "$DIR" assembleRelease --no-daemon -Pvc=${{ github.run_number }} -Prepo=${{ github.repository }}
+      - name: Name the APK
+        run: cp "$DIR/app/build/outputs/apk/release/app-release.apk" StudyLock-${{ github.run_number }}.apk
+      - name: Remove old release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete app-latest --yes --cleanup-tag || true
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: CA Study (latest)
+          make_latest: true
+          files: StudyLock-${{ github.run_number }}.apk
