@@ -1,4 +1,4 @@
-name: Build CA Study APK
+name: Build APK from zip
 on:
   push:
     paths:
@@ -19,35 +19,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - name: Prepare signing key
-        env:
-          KEYSTORE_B64: ${{ secrets.CA_STUDY_KEYSTORE_BASE64 }}
-        run: |
-          test -n "$KEYSTORE_B64" || (echo "Missing CA_STUDY_KEYSTORE_BASE64 secret"; exit 1)
-          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/ca-study-release.jks"
-          chmod 600 "$RUNNER_TEMP/ca-study-release.jks"
-      - name: Unpack source
+      - name: Unpack the zip
         run: |
           ZIP=$(ls -t *.zip | head -1)
+          echo "Using $ZIP"
           mkdir _src
           unzip -oq "$ZIP" -d _src
           DIR=$(dirname "$(find _src -name settings.gradle.kts | head -1)")
           echo "DIR=$DIR" >> "$GITHUB_ENV"
-      - name: Build signed release
-        env:
-          CA_STUDY_KEYSTORE_PATH: ${{ runner.temp }}/ca-study-release.jks
-          CA_STUDY_STORE_PASSWORD: ${{ secrets.CA_STUDY_STORE_PASSWORD }}
-          CA_STUDY_KEY_ALIAS: ${{ secrets.CA_STUDY_KEY_ALIAS }}
-          CA_STUDY_KEY_PASSWORD: ${{ secrets.CA_STUDY_KEY_PASSWORD }}
-        run: |
-          gradle -p "$DIR" assembleRelease --no-daemon -Pvc=${{ github.run_number }} -Prepo=${{ github.repository }}
-      - name: Prepare APK for release
-        run: |
-          APK="$DIR/app/build/outputs/apk/release/app-release.apk"
-          test -s "$APK"
-          cp "$APK" "StudyLock-${{ github.run_number }}.apk"
-          sha256sum "StudyLock-${{ github.run_number }}.apk" > "StudyLock-${{ github.run_number }}.apk.sha256"
-      - name: Replace previous latest release
+      - name: Build
+        run: gradle -p "$DIR" assembleRelease --no-daemon -Pvc=${{ github.run_number }} -Prepo=${{ github.repository }}
+      - name: Name the APK
+        run: cp "$DIR/app/build/outputs/apk/release/app-release.apk" StudyLock-${{ github.run_number }}.apk
+      - name: Remove old release
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release delete app-latest --yes --cleanup-tag || true
@@ -57,6 +41,4 @@ jobs:
           tag_name: app-latest
           name: CA Study (latest)
           make_latest: true
-          files: |
-            StudyLock-${{ github.run_number }}.apk
-            StudyLock-${{ github.run_number }}.apk.sha256
+          files: StudyLock-${{ github.run_number }}.apk
