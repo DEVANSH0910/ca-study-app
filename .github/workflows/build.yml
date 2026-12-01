@@ -47,6 +47,10 @@ jobs:
           test -s "$APK"
           cp "$APK" "StudyLock-${{ github.run_number }}.apk"
           sha256sum "StudyLock-${{ github.run_number }}.apk" > "StudyLock-${{ github.run_number }}.apk.sha256"
+      - name: Replace previous latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete app-latest --yes --cleanup-tag || true
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
