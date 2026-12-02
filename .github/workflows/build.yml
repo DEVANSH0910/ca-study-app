@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '*.zip'
+      - 'google-services.json'
       - '.github/workflows/**'
   workflow_dispatch:
 permissions:
@@ -27,6 +28,7 @@ jobs:
           unzip -oq "$ZIP" -d _src
           DIR=$(dirname "$(find _src -name settings.gradle.kts | head -1)")
           echo "DIR=$DIR" >> "$GITHUB_ENV"
+          if [ -f google-services.json ]; then cp google-services.json "$DIR/app/google-services.json"; echo "Cloud backup config found"; fi
       - name: Build
         run: gradle -p "$DIR" assembleRelease --no-daemon -Pvc=${{ github.run_number }} -Prepo=${{ github.repository }}
       - name: Name the APK
