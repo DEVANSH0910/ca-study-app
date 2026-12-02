@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "569205144243",
+    "project_id": "ca-study-d283b",
+    "storage_bucket": "ca-study-d283b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569205144243:android:9ef4aea8c77403058f4ec6",
+        "android_client_info": {
+          "package_name": "com.studylock"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "569205144243-egp67urve3n700ghetjbh4tia69ubq82.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.studylock",
+            "certificate_hash": "a050c59985cce906fda240297c09e1b91a2a1d0c"
+          }
+        },
+        {
+          "client_id": "569205144243-gj54vpolkct891fon3ig3qh60e7ap96i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGrIoZTbQ8MycpX6NIWwvUJ2XjH23PWHs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "569205144243-gj54vpolkct891fon3ig3qh60e7ap96i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
